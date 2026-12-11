@@ -1051,7 +1051,7 @@ function famDesign(r,g,f,len,depth,H){
   const cx=len/2,marble=M({spec:{k:'slab',c:'#f1ede6',vein:'#b39a72'},rough:.25}),glow=M({color:'#fff1d2',emissive:'#ffdca0',ei:1.1}),
         bron=M({color:FAMD.bronze,rough:.35,metal:.75}),brass=FM.brass(),gm=M({color:FAMD.greige,rough:.55});
   // fireplace: 8 ft marble slab surround, 5 ft wide firebox, slab hearth, TV and brass sconces above
-  const fw=8,fh=4.1;box(fw,fh,.9,marble,f,cx,fh/2,.45);box(fw+.6,.3,1.9,marble,f,cx,.15,.95);
+  const fw=8,fh=4.1;box(fw,fh-.12,.9,marble,f,cx,(fh-.12)/2,.45);box(fw+.12,.12,.98,marble,f,cx,fh-.06,.49);{const cr=M({color:'#fffaf0',rough:.6}),vg=M({color:'#8a9a7b',rough:.4}),gb=M({color:'#c8a86a',rough:.3,metal:.6});cyl(.2,.14,.95,vg,f,cx-3.6,fh+.47,.45,14);box(.7,.22,.55,M({color:'#b9a27c',rough:.8}),f,cx-3,fh+.11,.45);box(.6,.12,.5,M({color:'#7d6a55',rough:.8}),f,cx-3,fh+.28,.45);cyl(.09,.09,.5,cr,f,cx+3.1,fh+.25,.4,12);cyl(.09,.09,.75,cr,f,cx+3.35,fh+.37,.5,12);mesh(new THREE.SphereGeometry(.26,16,12),gb,f,cx+3.75,fh+.26,.45);cyl(.45,.3,.18,M({color:'#d9cfbf',rough:.5}),f,cx,fh+.09,.5,20)}box(fw+.6,.3,1.9,marble,f,cx,.15,.95);
   box(5,1.9,.06,M({color:'#1b1512',rough:.9}),f,cx,1.45,.91,false);
   for(let i=0;i<5;i++){const fl=mesh(new THREE.ConeGeometry(.28+(i%2)*.08,.7+(i%3)*.25,10),M({color:'#ffb347',emissive:'#ff8a1e',ei:1.6}),f,cx-1.6+i*.8,.95+(i%3)*.12,.96,false)}
   for(let i=0;i<3;i++){const lg=cyl(.13,.13,1.4,FM.walnut(),f,cx-1.4+i*1.4,.68,1.0,10);lg.rotation.z=Math.PI/2}
