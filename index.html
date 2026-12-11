@@ -224,6 +224,7 @@ tfoot td{font-weight:600;border-bottom:0}
           <button type="button" class="mitem" data-view="room">Zoom to selected room</button>
           <button type="button" class="mitem" id="labelBtn" aria-pressed="true">Room names on</button>
           <button type="button" class="mitem" id="furnBtn" aria-pressed="true">Furniture on</button>
+          <button type="button" class="mitem" id="famBtn" aria-pressed="true">Family room: Brittney's design</button>
           <button type="button" class="mitem" id="wideBtn" aria-pressed="false">Bigger view</button>
           <button type="button" class="mitem" id="fsBtn">Full screen</button>
         </div>
@@ -1043,6 +1044,51 @@ function bath(r,g,H){
     const sg=mesh(new THREE.PlaneGeometry(sd,gh),MAT.glass(),f,x0,gh/2,sd/2,false);sg.rotation.y=Math.PI/2;
   }
 }
+/* ---------- Brittney's family room (from her 12/11 picture): greige lit built-ins, wide marble fireplace, brass, coffered ceiling ---------- */
+const FAM_CEIL=[];let FAM_ON=true;try{FAM_ON=localStorage.getItem('hfs.famDesign')!=='0'}catch{}
+const FAMD={greige:'#9c9282',cream:'#e7dfd1',olive:'#5b5e3c',rug:'#8a7d6e',bronze:'#7a6243',trim:'#f3efe6'};
+function famDesign(r,g,f,len,depth,H){
+  const cx=len/2,marble=M({spec:{k:'slab',c:'#f1ede6',vein:'#b39a72'},rough:.25}),glow=M({color:'#fff1d2',emissive:'#ffdca0',ei:1.1}),
+        bron=M({color:FAMD.bronze,rough:.35,metal:.75}),brass=FM.brass(),gm=M({color:FAMD.greige,rough:.55});
+  // fireplace: 8 ft marble slab surround, 5 ft wide firebox, slab hearth, TV and brass sconces above
+  const fw=8,fh=4.1;box(fw,fh,.9,marble,f,cx,fh/2,.45);box(fw+.6,.3,1.9,marble,f,cx,.15,.95);
+  box(5,1.9,.06,M({color:'#1b1512',rough:.9}),f,cx,1.45,.91,false);
+  for(let i=0;i<5;i++){const fl=mesh(new THREE.ConeGeometry(.28+(i%2)*.08,.7+(i%3)*.25,10),M({color:'#ffb347',emissive:'#ff8a1e',ei:1.6}),f,cx-1.6+i*.8,.95+(i%3)*.12,.96,false)}
+  for(let i=0;i<3;i++){const lg=cyl(.13,.13,1.4,FM.walnut(),f,cx-1.4+i*1.4,.68,1.0,10);lg.rotation.z=Math.PI/2}
+  box(4.8,.08,.3,M({color:'#ff9a3c',emissive:'#ff6a10',ei:1.2}),f,cx,.56,.98,false);
+  box(5.6,3.15,.15,FM.screen(),f,cx,6.4,.12);
+  for(const sx of [-1,1]){box(.22,1.5,.22,glow,f,cx+sx*3.55,6.5,.2);box(.3,.18,.3,brass,f,cx+sx*3.55,5.7,.2);box(.3,.18,.3,brass,f,cx+sx*3.55,7.3,.2)}
+  // built-ins on both sides: closed cabinets below (brass knobs), lit open shelves above, framed art with picture lights
+  const gap=fw/2+.6;
+  for(const [x0,x1] of [[.25,cx-gap],[cx+gap,len-.25]]){
+    const w=x1-x0,bx=(x0+x1)/2,top=Math.min(H-.15,9.4);if(w<2.5)continue;
+    cabBox(w,3,1.8,FAMD.greige,f,bx,1.5,.9);box(w+.05,.12,1.9,gm,f,bx,3.06,.95);
+    box(w,top-3.1,.1,M({color:shade(FAMD.greige,-.12),rough:.7}),f,bx,3.1+(top-3.1)/2,.08);
+    for(const sx of [x0,x1])box(.15,top-3.1,1.2,gm,f,sx+(sx===x0?.075:-.075),3.1+(top-3.1)/2,.6);
+    box(w,.6,1.25,gm,f,bx,top-.3,.62);
+    const nd=Math.max(2,Math.round(w/1.6));for(let i=0;i<nd;i++){const kx=x0+(i+.5)*w/nd;cyl(.06,.06,.08,brass,f,kx+(i%2?-.3:.3),2.6,1.83,10).rotation.x=Math.PI/2}
+    const rr=rng(hash(bx+'fam'));
+    for(const sy of [4.9,6.8]){box(w-.3,.14,1.1,gm,f,bx,sy,.6);box(w-.4,.04,.08,glow,f,bx,sy-.09,1.05,false)
+      let px=x0+.45;while(px<x1-.6){const k=rr();if(k<.45){const n=4+(rr()*5|0);for(let j=0;j<n&&px<x1-.5;j++){const bh=.7+rr()*.35;box(.16,bh,.75,M({color:['#efe9dd','#cdbfa6','#8a7a63','#5e5546'][(rr()*4)|0],rough:.8}),f,px,sy+.07+bh/2,.55,false);px+=.18}px+=.4}
+        else if(k<.75){cyl(.28,.2,.8,M({color:['#e9e2d6','#a99b84','#6b6a4d'][(rr()*3)|0],rough:.4}),f,px+.3,sy+.47,.55,14);px+=.9}
+        else{box(1.3,1,.06,M({color:'#b8955a',rough:.4,metal:.6}),f,px+.7,sy+.6,.18,false);mesh(new THREE.PlaneGeometry(1.1,.8),M({spec:{k:'art',seed:'fam'+px.toFixed(1)},rough:.9}),f,px+.7,sy+.6,.22,false);box(.9,.08,.15,brass,f,px+.7,sy+1.2,.3);px+=1.7}}}
+    if(rr()<2){box(.5,.9,.5,M({color:'#3e3427',rough:.5}),f,bx,3.6,.6);const pl=M({color:'#4f6b45',rough:.8});for(let i=0;i<5;i++)mesh(new THREE.IcosahedronGeometry(.35,0),pl,f,bx-.3+rr()*.6,4.15+rr()*.3,.6+rr()*.3)}
+  }
+  // coffered ceiling with cove glow (about 5 x 5 ft bays)
+  const cg=new THREE.Group();cg.userData.famCeil=H-.6;g.add(cg);FAM_CEIL.push(cg);
+  const nx=Math.max(2,Math.round(r.w/5.3)),nz=Math.max(2,Math.round(r.d/5.3)),cm=M({color:FAMD.trim,rough:.6,emissive:'#efe3cc',ei:.55}),by=H-.28;
+  for(let i=1;i<nx;i++){const x=r.x+i*r.w/nx;box(.55,.5,r.d,cm,cg,x,by,r.y+r.d/2,false);for(const s of [-1,1])box(.05,.05,r.d,glow,cg,x+s*.32,H-.06,r.y+r.d/2,false)}
+  for(let j=1;j<nz;j++){const z=r.y+j*r.d/nz;box(r.w,.5,.55,cm,cg,r.x+r.w/2,by,z,false);for(const s of [-1,1])box(r.w,.05,.05,glow,cg,r.x+r.w/2,H-.06,z+s*.32,false)}
+  // furniture: cream sectional with east return, two cream swivel chairs (west), bronze cube table, taupe rug, olive pillows
+  rug(f,12.5,11,cx+.5,10.3,FAMD.rug);
+  const sz=15.2;sofa(f,11.5,FAMD.cream,cx+.5,sz,Math.PI);sofa(f,7.5,FAMD.cream,cx+.5+5.75+1.6-.3,sz-5.2,-Math.PI/2);
+  const ol=M({color:FAMD.olive,rough:.9});
+  for(const dx of [-3.6,-1.2,1.2])box(1.2,1.1,.3,ol,f,cx+.5+dx,2.25,sz+.75,false);
+  box(1.1,1.1,.3,ol,f,cx+8.2,2.25,sz-5.2,false).rotation.y=Math.PI/2;
+  box(3.4,1.5,3.4,bron,f,cx+.8,.75,9.6);cyl(.5,.5,.06,brass,f,cx+.8,1.53,9.6,24);
+  for(const z of [6.6,11.2]){armchair(f,FAMD.cream,cx-6.6,z,Math.PI/2);box(1,1,.3,ol,f,cx-7.4,2,z,false).rotation.y=Math.PI/2;box(.08,1.2,2.6,brass,f,cx-6.6+1.42,1,z,false)}
+  plant(f,len-1.2,1.6,'famtree');
+}
 function furnish(r,g,H){CUR=r.furn||{};try{furnishRoom(r,g,H)}finally{CUR={}}}
 function furnishRoom(r,g,H){
   const {root,inner:f,len,depth}=frame(r),cx=len/2,seed=r.id;
@@ -1058,6 +1104,7 @@ function furnishRoom(r,g,H){
     if(len>=bw+10&&depth>=11)armchair(f,chairOf(seed+'c'),len-2,depth-3.2,-Math.PI*.75);
   } else if(r.type==='living'){
     if(len<10||depth<11)return;g.add(root);
+    if(FAM_ON&&r.name==='Family room'){famDesign(r,g,f,len,depth,H);return}
     const game=/game|bonus|media/i.test(r.name),fire=!game&&/living|family|great/i.test(r.name),col=CUR.sofa||pick(SOFAS,seed);
     const sw=Math.min(9,len-5),sz=Math.min(depth-2.2,game?9.5:12);
     if(fire){fireplace(f,cx,H);if(H>=7)tvUnit(f,cx,4.6,H,true)}else tvUnit(f,cx,6,H,false);
@@ -1229,6 +1276,7 @@ if(renderer){
       camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(k>=1)tween=null}
     if(walk.on)walkStep(now);else controls.update();
     needle.style.transform=`rotate(${walk.on?walk.yaw:controls.getAzimuthalAngle()}rad)`; // north is -z
+    for(const c of FAM_CEIL)c.visible=!!c.parent&&walk.on;
     renderer.render(scene,camera);if(!walk.on)labelR.render(scene,camera);
   })(performance.now());
 }
@@ -1584,6 +1632,7 @@ document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',
 $('#wideBtn').addEventListener('click',e=>{const on=document.querySelector('.app').classList.toggle('wide');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Show panel':'Bigger view'});
 $('#fsBtn').addEventListener('click',async()=>{const st=$('#stage');try{if(document.fullscreenElement)await document.exitFullscreen();else await st.requestFullscreen()}catch{toast('Full screen isn’t available here. Use Bigger view instead.')}});
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+{const b=$('#famBtn'),lab=()=>{b.setAttribute('aria-pressed',FAM_ON);b.textContent=FAM_ON?"Family room: Brittney's design":'Family room: as it is today'};lab();b.addEventListener('click',()=>{FAM_ON=!FAM_ON;try{localStorage.setItem('hfs.famDesign',FAM_ON?'1':'0')}catch{};lab();build()})}
 $('#furnBtn').addEventListener('click',e=>{S.furniture=!S.furniture;e.currentTarget.setAttribute('aria-pressed',S.furniture);e.currentTarget.textContent=S.furniture?'Furniture on':'Furniture off';build()});
 {const st=$('#stage'),lb=$('#labelBtn'),setL=on=>{st.classList.toggle('fewlabels',!on);lb.setAttribute('aria-pressed',on);lb.textContent=on?'Room names on':'Room names off'};
  setL(!matchMedia('(max-width: 860px)').matches); lb.addEventListener('click',()=>setL(st.classList.contains('fewlabels')))}
