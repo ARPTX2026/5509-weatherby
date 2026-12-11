@@ -55,6 +55,10 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 td:last-child{text-align:right;font-family:var(--f-mono);font-size:12px;white-space:nowrap}
 td small{display:block;color:var(--muted)}
+.nlabel{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.nlabel span{font-weight:400;font-size:11.5px;color:var(--muted)}
+.note-in{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);padding:8px 10px;resize:vertical}
+.note-in:focus{border-color:var(--accent);outline:none}
 .note{font-size:12.5px;color:var(--muted);margin:22px 0 0;max-width:72ch}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
@@ -66,7 +70,7 @@ td small{display:block;color:var(--muted)}
 <div class="wrap">
   <header>
     <h1>Family room: fireplace wall options</h1>
-    <p>Thirteen directions built from Brittney's three inspiration photos. Every one has real built-ins (shelves on top, closed cabinets below) and one of the three fireplace approaches. Tap ❤ on the ones you like, then send me your picks. I'll build the top 2–3 in the 3D tour with a full materials list.</p>
+    <p>Thirteen directions built from Brittney's three inspiration photos. Every one has real built-ins (shelves on top, closed cabinets below) and one of the three fireplace approaches. Tap ❤ on the ones you like, type any changes in the box under each design, then tap Copy my picks and text it to me. I'll build the top 2–3 in the 3D tour with a full materials list.</p>
   </header>
   <div class="bar" role="toolbar" aria-label="Filter">
     <button class="chip on" data-f="all">All</button>
@@ -256,6 +260,9 @@ function panels(x,w,o){let s='';const c=shade(o.wall.c,-.15);for(const [px,pw] o
 /* ---------- page ---------- */
 const FKEY='weatherby.fr.favs';
 let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]'))}catch{}
+const NKEY='weatherby.fr.notes';
+let notes={};try{notes=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch{}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let filter='all';
 const FPN={mantel:'Add a mantel',surround:'New surround + mantel',wallpaper:'Wallpaper + new fireplace'};
 const INS={1:'Photo 1 (warm, olive)',2:'Photo 2 (paneled, wood)',3:'Photo 3 (white mantel, coffered)'};
@@ -273,6 +280,8 @@ function render(){
         ${[[o.cab.c,o.cab.n,'Built-ins'],...(isTwo(o)?[[o.shelf.c,o.shelf.n,'Shelves']]:[]),[o.wall.c,o.wall.n,'Walls'],[o.fp==='wallpaper'?o.sur.c:o.sur.c,o.sur.n,'Fireplace'],...o.pal].map(([c,n,role])=>`<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><span>${role}</span></div></div>`).join('')}
       </div>
       <div class="price"><span>Built-ins, fireplace, walls &amp; ceiling, installed</span><b>${money(t[0])} – ${money(t[1])}</b></div>
+      <label class="nlabel" for="note${o.id}">What would you change? <span>Saved automatically</span></label>
+      <textarea class="note-in" id="note${o.id}" data-id="${o.id}" rows="2" placeholder="e.g. love this, but lighter cabinets and no wallpaper">${esc(notes[o.id]||'')}</textarea>
       <details><summary>Materials, where to buy &amp; cost</summary>
         <table>${L.map(l=>`<tr><td><b>${l.item}</b><small>${l.detail}</small><small>Where: ${l.where}</small></td><td>${l.r[1]?money(l.r[0])+'–'+money(l.r[1]).slice(1):'—'}</td></tr>`).join('')}</table>
       </details>
@@ -281,9 +290,15 @@ function render(){
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.fav');if(!b)return;const id=+b.dataset.id;favs.has(id)?favs.delete(id):favs.add(id);try{localStorage.setItem(FKEY,JSON.stringify([...favs]))}catch{}render()});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()}));
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.opacity=0,2400)}
+document.getElementById('grid').addEventListener('input',e=>{
+  const t=e.target.closest('.note-in');if(!t)return;
+  const v=t.value.trim();v?notes[t.dataset.id]=t.value:delete notes[t.dataset.id];
+  try{localStorage.setItem(NKEY,JSON.stringify(notes))}catch{}
+});
 document.getElementById('share').addEventListener('click',async()=>{
-  if(!favs.size){toast('Tap ❤ on a few designs first');return}
-  const txt='Family room picks: '+OPTS.filter(o=>favs.has(o.id)).map(o=>`#${o.id} ${o.name}`).join(', ');
+  const ids=OPTS.filter(o=>favs.has(o.id)||(notes[o.id]||'').trim());
+  if(!ids.length){toast('Tap ❤ or write a note on a design first');return}
+  const txt='Family room picks:\n'+ids.map(o=>`${favs.has(o.id)?'❤ ':''}#${o.id} ${o.name}${(notes[o.id]||'').trim()?`\n   Changes: ${notes[o.id].trim()}`:''}`).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it in a text to Andrew')}catch{prompt('Copy this and text it to Andrew:',txt)}
 });
 render();
